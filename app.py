@@ -148,6 +148,10 @@ def admin_edit_job(id):
 @admin
 def admin_deactivate_job(id):
  job=db.session.get(Job,id) or abort(404);job.is_active=False;db.session.commit();flash('Job deactivated.','success');return redirect('/admin/jobs')
-if __name__=='__main__':
- with app.app_context():db.create_all()
- app.run(debug=True)
+# Create database tables when the application starts
+with app.app_context():
+    db.create_all()
+
+
+if __name__ == '__main__':
+    app.run(debug=True)
