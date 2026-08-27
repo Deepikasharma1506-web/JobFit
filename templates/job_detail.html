@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="job-detail-page">
+  <section class="detail-card job-overview"><p class="eyebrow">Demo job listing</p><h1>{{ job.job_title }}</h1><p class="company-location">{{ job.company_name }} <span>·</span> {{ job.location }}</p></section>
+  <section class="detail-card"><h2>Job Description</h2><p class="description-text">{{ job.description }}</p></section>
+  <section class="detail-card"><h2>Eligibility Requirements</h2><div class="requirements-grid"><p><b>Degree</b>{{job.allowed_degrees or 'No restriction'}}</p><p><b>Branch</b>{{job.allowed_branches or 'No restriction'}}</p><p><b>Minimum CGPA</b>{{job.minimum_cgpa}}</p><p><b>Minimum Percentage</b>{{job.minimum_percentage}}</p><p><b>Maximum Active Backlogs</b>{{job.maximum_active_backlogs}}</p><p><b>Maximum Total Backlogs</b>{{job.maximum_total_backlogs}}</p><p><b>Year Back</b>{{'Allowed' if job.year_back_allowed else 'Not allowed'}}</p><p><b>Experience</b>{{'Fresher' if job.minimum_experience == 0 else job.minimum_experience|string + '+ years'}}</p><p class="requirements-full"><b>Required Skills</b>{{job.required_skills or 'No restriction'}}</p></div></section>
+  <section class="detail-card eligibility-card">
+    <div class="eligibility-heading"><div><p class="eyebrow">JobFit Result</p><h2 class="status {{ 'status-success' if result.eligible else 'status-failure' }}">{{ 'ELIGIBLE' if result.eligible else 'NOT ELIGIBLE' }}</h2></div><div class="match-score"><span>{{ result.match_score }}%</span><small>Match score</small></div></div>
+    <div class="reasons"><h3>Reasons</h3><ul>{% for reason in result.reasons %}<li>{{ reason }}</li>{% endfor %}</ul></div>
+    <div class="skills-grid"><div><h3>Matched Skills</h3><div class="skill-pills">{% for skill in result.matched_skills %}<span class="skill-pill matched">{{ skill }}</span>{% else %}<span class="empty-copy">No matched required skills</span>{% endfor %}</div></div><div><h3>Missing Skills</h3><div class="skill-pills">{% for skill in result.missing_skills %}<span class="skill-pill missing">{{ skill }}</span>{% else %}<span class="empty-copy">None</span>{% endfor %}</div></div></div>
+  </section>
+  <section class="detail-card action-card"><h2>Actions</h2><div class="action-buttons"><form method="post" action="/jobs/{{ job.id }}/save" class="save-job-form"><button class="button-secondary" type="submit">{{ 'Remove Saved Job' if saved else 'Save Job' }}</button></form><button class="button-primary" type="button" onclick="explain()">🤖 Explain with JobFit AI</button><button class="button-secondary" type="button" onclick="translateJob()">🌐 Translate to Hindi</button></div></section>
+  <section id="ai-explanation-card" class="detail-card ai-result-card" hidden><h2>🤖 JobFit AI Explanation</h2><div id="ai" class="response-content" aria-live="polite"></div></section>
+  <section id="translation-card" class="detail-card ai-result-card" hidden><h2>🌐 Hindi Translation</h2><div id="translation" class="response-content" aria-live="polite"></div></section>
+</div>
+<script>
+const aiCard=document.getElementById('ai-explanation-card'),translationCard=document.getElementById('translation-card'),aiOutput=document.getElementById('ai'),translationOutput=document.getElementById('translation');
+async function explain(){aiCard.hidden=false;aiOutput.textContent='Getting your personalized explanation…';try{const r=await fetch('/api/jobs/{{ job.id }}/explain',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),d=await r.json();aiOutput.textContent=d.answer||d.error||'Unable to generate an explanation.'}catch(e){aiOutput.textContent='JobFit AI is temporarily unavailable. Your normal job eligibility features are still working.'}}
+async function translateJob(){translationCard.hidden=false;translationOutput.textContent='Translating job description…';try{const r=await fetch('/api/jobs/{{ job.id }}/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),d=await r.json();translationOutput.textContent=d.translation||d.error||'Unable to translate this job description right now. Please try again.'}catch(e){translationOutput.textContent='Unable to translate this job description right now. Please try again.'}}
+</script>
+{% endblock %}

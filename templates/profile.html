@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="profile-page">
+  <div class="profile-heading"><p class="eyebrow">Student profile</p><h1>Your profile</h1><p>Keep these details up to date for accurate JobFit recommendations.</p></div>
+  <form method="post" class="profile-form">
+    {# Preserve the existing database field without adding a new visible field to the requested profile form. #}
+    <input type="hidden" name="total_backlogs" value="{{ profile.total_backlogs or 0 }}">
+    <div class="profile-field"><label for="full_name">Full Name</label><input id="full_name" name="full_name" value="{{ current_user.full_name }}" placeholder="Enter your full name" required></div>
+    <div class="profile-field"><label for="degree">Degree</label><input id="degree" name="degree" value="{{ profile.degree or '' }}" placeholder="Example: B.Tech" required></div>
+    <div class="profile-field"><label for="branch">Branch</label><input id="branch" name="branch" value="{{ profile.branch or '' }}" placeholder="Example: Computer Science" required></div>
+    <div class="profile-field"><label for="graduation_year">Graduation Year</label><input id="graduation_year" name="graduation_year" type="number" min="2000" max="2100" value="{{ profile.graduation_year or '' }}" placeholder="Example: 2026" required></div>
+    <div class="profile-field"><label for="cgpa">CGPA</label><input id="cgpa" name="cgpa" type="number" step=".01" min="0" max="10" value="{{ profile.cgpa or '' }}" placeholder="Example: 7.5" required></div>
+    <div class="profile-field"><label for="percentage">Percentage</label><input id="percentage" name="percentage" type="number" step=".01" min="0" max="100" value="{{ profile.percentage or '' }}" placeholder="Example: 75" required></div>
+    <div class="profile-field"><label for="active_backlogs">Active Backlogs</label><input id="active_backlogs" name="active_backlogs" type="number" min="0" value="{{ profile.active_backlogs or 0 }}" placeholder="Example: 0" required></div>
+    <div class="profile-field"><label for="year_back_count">Number of Year Backs</label><input id="year_back_count" name="year_back_count" type="number" min="0" value="{{ profile.year_back_count or 0 }}" placeholder="Example: 0" required></div>
+    <div class="profile-field"><label for="year_back">Year Back</label><select id="year_back" name="year_back"><option value="No" {% if not profile.year_back %}selected{% endif %}>No</option><option value="Yes" {% if profile.year_back %}selected{% endif %}>Yes</option></select></div>
+    <div class="profile-field"><label for="skills">Skills</label><input id="skills" name="skills" value="{{ profile.skills or '' }}" placeholder="Example: Python, SQL, Java" required></div>
+    <div class="profile-field"><label for="experience">Experience</label><input id="experience" name="experience" value="{{ profile.experience or 'Fresher' }}" placeholder="Example: Fresher" required></div>
+    <div class="profile-field"><label for="preferred_location">Preferred Location</label><input id="preferred_location" name="preferred_location" value="{{ profile.preferred_location or '' }}" placeholder="Example: Noida" required></div>
+    <div class="profile-submit"><button type="submit">Save Profile</button></div>
+  </form>
+</section>
+{% endblock %}
